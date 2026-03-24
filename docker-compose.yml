@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: nemanskaya-iskra-db
+    environment:
+      POSTGRES_DB: neman_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+    container_name: nemanskaya-iskra-backend
+    depends_on:
+      - db
+    environment:
+      APP_PORT: 8080
+      DATABASE_URL: postgres://postgres:postgres@db:5432/neman_db?sslmode=disable
+      JWT_SECRET: supersecretjwtkey
+      CORS_ALLOWED_ORIGIN: http://localhost:5173
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: nemanskaya-iskra-frontend
+    depends_on:
+      - backend
+    environment:
+      VITE_API_URL: http://localhost:8080/api
+    ports:
+      - "5173:5173"
+
+volumes:
+  postgres_data:
